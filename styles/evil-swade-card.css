@@ -1,0 +1,1220 @@
+/*
+ * Evilbram SWADE Card
+ * V0.3.0 — première passe visuelle du dialogue d'options
+ *
+ * Périmètre :
+ * - uniquement les messages Better Rolls 2 (.brsw-chat-message)
+ * - aucun changement de template ou de logique BR2
+ */
+
+/* ------------------------------------------------------------------------- */
+/* Palette locale : ne fuit pas vers SWADE, Foundry ou les dialogues BR2.    */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message {
+    --evil-card-paper: #efe2c4;
+    --evil-card-paper-soft: #f7eed9;
+    --evil-card-paper-deep: #ddc79f;
+    --evil-card-ink: #2b2119;
+    --evil-card-muted: #6d5b49;
+    --evil-card-line: #75533a;
+    --evil-card-line-soft: #a78662;
+    --evil-card-accent: #6f2f26;
+    --evil-card-accent-hover: #4f211b;
+    --evil-card-gold: #9b733f;
+    --evil-card-shadow: rgba(42, 28, 18, 0.28);
+
+    /* Variables utilisées directement par Better Rolls 2. */
+    --brsw-chat-message-color: var(--evil-card-ink);
+    --brsw-button-color: var(--evil-card-ink);
+    --brsw-button-bg-color: var(--evil-card-paper-soft);
+    --brsw-color-blue: #315f79;
+    --brsw-color-blue-200: #425d6a;
+    --brsw-color-gray-200: #e8d9bb;
+    --brsw-color-gray-300: #d9c6a3;
+    --brsw-color-gray-400: #c2aa83;
+    --brsw-color-gray-500: #d7c29c;
+    --brsw-color-gray-600: #80664e;
+    --brsw-color-gray-700: #604833;
+    --brsw-color-gray-800: #443126;
+    --brsw-color-gray-900: #2d2018;
+    --brsw-radius-lg: 0.28rem;
+}
+
+/* La carte elle-même : on laisse l'en-tête Foundry du message intact. */
+.brsw-chat-message .message-content {
+    color: var(--evil-card-ink);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.12), rgba(72, 43, 24, 0.04)),
+        var(--evil-card-paper-soft);
+    border: 1px solid var(--evil-card-line);
+    border-radius: 4px;
+    box-shadow:
+        0 3px 7px rgba(42, 28, 18, 0.20),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.45);
+    padding: 0.55rem;
+}
+
+/* ------------------------------------------------------------------------- */
+/* En-tête personnage / objet                                                */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message .brsw-card-header-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.35rem;
+    width: 100%;
+    min-width: 0;
+}
+
+/*
+ * Les deux côtés du header sont fixes.
+ * Toute la place restante appartient réellement à la colonne centrale.
+ */
+.brsw-chat-message .brsw-actor-img,
+.brsw-chat-message .brsw-vehicle-img-wrapper,
+.brsw-chat-message .brsw-header-img-wrapper {
+    flex: 0 0 auto;
+}
+
+.brsw-chat-message .brsw-actor-img,
+.brsw-chat-message .brsw-vehicle-img,
+.brsw-chat-message .brsw-header-img,
+.brsw-chat-message .brsw-header-img-slot {
+    width: 2.45rem;
+    height: 2.45rem;
+}
+
+.brsw-chat-message .brsw-actor-img {
+    min-width: 2.45rem;
+}
+
+.brsw-chat-message .brsw-actor-img img,
+.brsw-chat-message .brsw-vehicle-img,
+.brsw-chat-message .brsw-header-img {
+    border: 0;
+    border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(42, 28, 18, 0.22);
+}
+
+.brsw-chat-message .brsw-header-title-wrapper {
+    color: var(--evil-card-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+
+    /*
+     * Colonne centrale strictement bornée entre portrait et icône.
+     * flex-basis: 0 empêche le texte de participer au calcul de sa largeur.
+     */
+    display: flex;
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+}
+
+.brsw-chat-message .brsw-header-title {
+    color: var(--evil-card-ink);
+    text-decoration: none;
+    text-shadow: none;
+
+    /* Le filet appartient au titre uniquement, pas aux outils. */
+    border-bottom: 1px solid var(--evil-card-line-soft);
+    padding-bottom: 0.08rem;
+}
+
+.brsw-chat-message .brsw-header-title-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.brsw-chat-message .brsw-header-title {
+    display: block;
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.12;
+}
+
+/* Activée par le JS uniquement lorsque 0,82rem ne suffirait plus sur une ligne. */
+.brsw-chat-message .brsw-header-title.evil-swade-title--two-lines {
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+}
+
+.brsw-chat-message .brsw-header-divider {
+    border-bottom: 2px solid var(--evil-card-line);
+    box-shadow: 0 1px 0 rgba(255, 248, 227, 0.55);
+    margin-bottom: 0.35rem;
+}
+
+.brsw-chat-message .brsw-common-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+
+    /* Force une seconde ligne même quand le titre est très court. */
+    width: 100%;
+    margin-top: 0.16rem;
+
+    /* Neutralise tout soulignement hérité d'un lien/contrôle BR2. */
+    text-decoration: none;
+    border-bottom: 0;
+}
+
+.brsw-chat-message .brsw-common-tool {
+    color: var(--evil-card-muted);
+    border-radius: 2px;
+    font-size: 0.65em;
+    line-height: 1;
+    text-decoration: none !important;
+    border-bottom: 0 !important;
+}
+
+.brsw-chat-message .brsw-common-tool:hover,
+.brsw-chat-message .brsw-actor-img:hover,
+.brsw-chat-message .brsw-vehicle-img:hover,
+.brsw-chat-message .brsw-header-img:hover {
+    box-shadow: 0 0 0 2px rgba(155, 115, 63, 0.42);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Traits, actions et informations secondaires                               */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message .brsw-trait-row {
+    color: var(--evil-card-ink);
+    border-bottom: 1px solid rgba(117, 83, 58, 0.45);
+    padding: 0.18rem 0 0.3rem;
+    margin-bottom: 0.3rem;
+}
+
+.brsw-chat-message .brsw-trait-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+}
+
+.brsw-chat-message .brsw-selected-actions {
+    color: var(--evil-card-muted);
+    background: rgba(117, 83, 58, 0.08);
+    border: 1px solid var(--evil-card-line-soft);
+    border-radius: 3px;
+    box-shadow:
+        inset 0 1px 2px rgba(42, 28, 18, 0.08),
+        0 1px 2px rgba(42, 28, 18, 0.08);
+    line-height: 1.35rem;
+    margin-block: 0.4rem;
+    padding: 0.28rem 0.4rem;
+}
+
+/* BR2 ne crée .brsw-selected-action que lorsqu'une action est réellement choisie. */
+/*
+ * On conserve "No actions selected" tant que la carte attend encore son jet.
+ * BR2 ne crée .brsw-roll-results-wrapper qu'une fois traitRoll.is_rolled vrai.
+ * Le bloc vide n'est donc masqué que sur une carte qui contient déjà un résultat.
+ */
+.brsw-chat-message:has(.brsw-roll-results-wrapper)
+    .brsw-selected-actions:not(:has(.brsw-selected-action)) {
+    display: none;
+}
+
+.brsw-chat-message .brsw-selected-action {
+    color: #fff6e5;
+    background: var(--evil-card-accent);
+    border-radius: 2px;
+}
+
+.brsw-chat-message .brsw-item-subheading {
+    color: var(--evil-card-muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Boutons                                                                    */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message button.brsw-dialog-button,
+.brsw-chat-message button.brsw-item-button,
+.brsw-chat-message button.brsw-reroll-button,
+.brsw-chat-message button.brsw-icon-button,
+.brsw-chat-message button.brsw-full-button,
+.brsw-chat-message button.brsw-undo-damage {
+    color: var(--evil-card-ink);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.35), rgba(117, 83, 58, 0.07)),
+        var(--evil-card-paper-soft);
+    border: 1px solid var(--evil-card-line);
+    border-radius: 3px;
+    box-shadow:
+        0 1px 2px rgba(42, 28, 18, 0.18),
+        inset 0 1px 0 rgba(255, 250, 236, 0.32);
+    text-shadow: none;
+}
+
+.brsw-chat-message button.brsw-dialog-button:hover,
+.brsw-chat-message button.brsw-item-button:hover,
+.brsw-chat-message button.brsw-reroll-button:hover,
+.brsw-chat-message button.brsw-icon-button:hover,
+.brsw-chat-message button.brsw-full-button:hover,
+.brsw-chat-message button.brsw-undo-damage:hover {
+    color: #fff7e7;
+    background: var(--evil-card-accent);
+    border-color: var(--evil-card-accent-hover);
+    box-shadow: 0 1px 3px rgba(42, 28, 18, 0.30);
+}
+
+.brsw-chat-message .brsw-clickable:hover {
+    box-shadow: 0 0 0 2px rgba(155, 115, 63, 0.38);
+}
+
+/* Le bouton de jet principal reste immédiatement identifiable. */
+.brsw-chat-message .brsw-roll-button.brsw-dialog-button {
+    color: #fff7e7;
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.12)),
+        var(--evil-card-accent);
+    border-color: var(--evil-card-accent-hover);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Résultats de jets                                                          */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message .brsw-roll-results-wrapper {
+    color: var(--evil-card-ink);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.23), rgba(117, 83, 58, 0.06)),
+        var(--evil-card-paper-deep);
+    border: 1px solid var(--evil-card-line);
+    border-radius: 4px;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 248, 228, 0.36),
+        0 2px 5px rgba(42, 28, 18, 0.18);
+    margin-block: 0.45rem;
+    padding: 0.42rem 0.5rem;
+}
+
+.brsw-chat-message .brsw-roll-results-wrapper:hover {
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 248, 228, 0.36),
+        0 0 0 2px rgba(155, 115, 63, 0.34);
+}
+
+.brsw-chat-message .brsw-roll-value-total {
+    color: var(--evil-card-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.45rem;
+    line-height: 1.6rem;
+    font-weight: 700;
+}
+
+.brsw-chat-message .brsw-roll-value-result-icon {
+    margin-top: 0.12rem;
+}
+
+.brsw-chat-message .brsw-roll-detail-row {
+    color: var(--evil-card-ink);
+    border-bottom: 1px solid rgba(117, 83, 58, 0.38);
+    margin: 0.18rem 0;
+    padding: 0.28rem 0.2rem;
+}
+
+.brsw-chat-message .brsw-editable-tn-row {
+    color: var(--evil-card-ink);
+    background: rgba(117, 83, 58, 0.08);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Dégâts                                                                     */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message .brsw-damage-section {
+    margin-top: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 2px solid var(--evil-card-line);
+}
+
+.brsw-chat-message .brsw-damage-button-row > span:first-child {
+    color: var(--evil-card-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+}
+
+.brsw-chat-message .brsw-damage-calculation {
+    color: var(--evil-card-muted);
+    border-bottom: 1px solid var(--evil-card-line-soft);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Alertes / échecs critiques                                                 */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message .brsw-fumble-row {
+    color: #fff5e4;
+    background: var(--evil-card-accent);
+    border: 1px solid var(--evil-card-accent-hover);
+    border-radius: 2px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    padding: 0.3rem;
+}
+
+.brsw-chat-message .brsw-card-note {
+    border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Dark mode BR2 : notre carte garde volontairement son papier clair.         */
+/* ------------------------------------------------------------------------- */
+
+.brsw-chat-message.brsw-allow-dark-mode .message-content {
+    color: var(--evil-card-ink);
+}
+
+.brsw-chat-message.brsw-allow-dark-mode .brsw-header-title,
+.brsw-chat-message.brsw-allow-dark-mode .brsw-roll-detail-row,
+.brsw-chat-message.brsw-allow-dark-mode .brsw-editable-tn-row,
+.brsw-chat-message.brsw-allow-dark-mode .brsw-roll-value-total {
+    color: var(--evil-card-ink);
+}
+/* ========================================================================= */
+/* V0.2.0 — Résumé conceptualisé des jets                                   */
+/* ========================================================================= */
+
+/*
+ * Palette d'état : volontairement désaturée pour garder l'identité
+ * papier / Weird West tout en rendant le résultat lisible au premier regard.
+ */
+.brsw-chat-message.evil-swade-result-failure {
+    --evil-result-bg: #e0b5a4;
+    --evil-result-bg-soft: #cc8a77;
+    --evil-result-border: #8a4c42;
+    --evil-result-ink: #682e28;
+}
+
+.brsw-chat-message.evil-swade-result-success {
+    --evil-result-bg: #aec8aa;
+    --evil-result-bg-soft: #a5c096;
+    --evil-result-border: #657044;
+    --evil-result-ink: #3f4b27;
+}
+
+.brsw-chat-message.evil-swade-result-raise {
+    --evil-result-bg: #d2b77b;
+    --evil-result-bg-soft: #e0c27d;
+    --evil-result-border: #8a642d;
+    --evil-result-ink: #684617;
+}
+
+.brsw-chat-message.evil-swade-result-critical {
+    --evil-result-bg: #de5a41;
+    --evil-result-bg-soft: #4d221c;
+    --evil-result-border: #65271f;
+    --evil-result-ink: #ecdedc;
+}
+
+/* Jet multiple comportant plusieurs niveaux de résultat. */
+.brsw-chat-message.evil-swade-result-mixed {
+    --evil-result-bg: #d9c8a9;
+    --evil-result-bg-soft: #eadcc2;
+    --evil-result-border: #75604a;
+    --evil-result-ink: #403327;
+}
+
+/*
+ * La couleur d'état ne teinte plus la carte complète.
+ * Elle reste confinée au bloc de résultat ci-dessous.
+ */
+
+/* Le wrapper BR2 reste le bouton de collapse des détails. */
+.brsw-chat-message .evil-swade-roll-summary {
+    cursor: pointer;
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.28),
+            rgba(55, 34, 20, 0.04)
+        ),
+        var(--evil-result-bg-soft, var(--evil-card-paper-deep));
+    border-color: var(--evil-result-border, var(--evil-card-line));
+    padding: 0.45rem 0.5rem;
+}
+
+/*
+ * On garde la structure BR2 de .brsw-roll-results.
+ * .brsw-roll-values devient simplement le conteneur de notre résumé.
+ */
+.brsw-chat-message .evil-swade-roll-summary .brsw-roll-values {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.brsw-chat-message .evil-swade-results {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.3rem;
+    width: 100%;
+}
+
+.brsw-chat-message .evil-swade-result {
+    display: grid;
+    grid-template-columns: minmax(4.4rem, 5rem) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 3.95rem;
+    width: 100%;
+    min-width: 0;
+    color: var(--evil-card-ink);
+}
+
+.brsw-chat-message .evil-swade-result-number,
+.brsw-chat-message .evil-swade-result-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.brsw-chat-message .evil-swade-result-number {
+    text-align: center;
+}
+
+.brsw-chat-message .evil-swade-result-text {
+    flex-direction: column;
+    text-align: center;
+    padding-inline: 0.2rem;
+}
+
+/* Résultat retenu : information principale de la carte. */
+.brsw-chat-message .evil-swade-result-total {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: rgba(72, 50, 18, 0.88);
+    text-shadow: 0 1px 0 rgba(255, 248, 229, 0.34);
+}
+
+.brsw-chat-message .evil-swade-result-label-main,
+.brsw-chat-message .evil-swade-result-label-sub {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: rgba(72, 50, 18, 0.88);
+}
+
+.brsw-chat-message .evil-swade-result-label-main {
+    font-size: 0.88rem;
+    letter-spacing: 0.03em;
+}
+
+.brsw-chat-message .evil-swade-result-label-sub {
+    margin-top: 0.14rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+}
+
+/* Échec critique : plus affirmé, mais sans effet flashy. */
+.brsw-chat-message .evil-swade-result--critical .evil-swade-result-label-main {
+    letter-spacing: 0.05em;
+}
+
+.brsw-chat-message .evil-swade-result--critical .evil-swade-result-label-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+}
+
+/*
+ * Sur un jet multiple, chaque résultat garde une petite empreinte visuelle de
+ * son propre état, même lorsque le fond global est neutre "mixed".
+ */
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--failure {
+    color: #682e28;
+}
+
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--success {
+    color: #3f4b27;
+}
+
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--raise {
+    color: #684617;
+}
+
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--failure .evil-swade-result-total,
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--failure .evil-swade-result-label {
+    color: #682e28;
+}
+
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--success .evil-swade-result-total,
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--success .evil-swade-result-label {
+    color: #3f4b27;
+}
+
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--raise .evil-swade-result-total,
+.brsw-chat-message.evil-swade-result-mixed .evil-swade-result--raise .evil-swade-result-label {
+    color: #684617;
+}
+
+/* Le bouton de relance BR2 reste à droite et conserve son listener d'origine. */
+.brsw-chat-message .evil-swade-roll-summary .brsw-reroll-buttons {
+    align-self: center;
+    flex: 0 0 auto;
+    margin-left: 0.2rem;
+    font-size: 0.5em;
+    line-height: 1;
+}
+
+.brsw-chat-message .evil-swade-roll-summary .brsw-reroll-buttons button,
+.brsw-chat-message .evil-swade-roll-summary .brsw-reroll-buttons .brsw-reroll-button,
+.brsw-chat-message .evil-swade-roll-summary .brsw-reroll-buttons .brsw-icon-button {
+    min-height: 0;
+    min-width: 0;
+    padding: 0.12rem 0.18rem;
+    line-height: 1;
+
+    /*
+     * Le bouton technique se fond dans l'état visuel de la carte
+     * au lieu de rester blanc et d'attirer tout le regard.
+     */
+    color: var(--evil-result-ink, var(--evil-card-ink));
+    background: var(--evil-result-bg-soft, var(--evil-card-paper-soft));
+    border-color: var(--evil-result-border, var(--evil-card-line));
+    box-shadow: none;
+}
+
+/*
+ * Les anciens chiffres / icônes BR2 ne sont pas cachés par CSS :
+ * le JS remplace uniquement le contenu de .brsw-roll-values après le rendu.
+ * Les détails .brsw-roll-detail restent totalement intacts.
+ */
+
+
+/* ========================================================================= */
+/* V0.2.7 — Résumé dédié pour l'échec critique                               */
+/* ========================================================================= */
+
+.brsw-chat-message .evil-swade-result--catastrophe {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    min-height: 4.1rem;
+}
+
+.brsw-chat-message .evil-swade-result-text--catastrophe {
+    width: 100%;
+    padding-inline: 0.35rem;
+}
+
+.brsw-chat-message .evil-swade-result-label-catastrophe {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--evil-result-ink, var(--evil-card-ink));
+    text-shadow: 0 1px 0 rgba(255, 248, 229, 0.18);
+}
+
+
+/* ========================================================================= */
+/* V0.2.9 — Jets précédents                                                  */
+/* ========================================================================= */
+
+.brsw-chat-message .brsw-old-rolls {
+    border-top: 1px solid var(--evil-card-line-soft);
+    margin-top: 0.28rem;
+    padding-top: 0.28rem;
+}
+
+.brsw-chat-message .brsw-old-rolls > .brsw-small-font {
+    display: block;
+    margin-bottom: 0.22rem;
+    color: var(--evil-card-muted);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+}
+
+.brsw-chat-message .brsw-old-roll {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.45rem;
+    padding: 0.12rem 0.34rem;
+    border: 1px solid var(--evil-card-line);
+    border-radius: 3px;
+    box-shadow:
+        0 1px 3px rgba(42, 28, 18, 0.22),
+        inset 0 1px 0 rgba(255, 250, 236, 0.22);
+    color: var(--evil-card-ink);
+    background: var(--evil-card-paper-deep);
+    font-weight: 700;
+}
+
+/*
+ * Chaque ancien jet porte sa propre palette.
+ * On réutilise les couleurs validées du résultat principal.
+ */
+.brsw-chat-message .brsw-old-roll.evil-swade-old-roll-failure {
+    color: #682e28;
+    background: #cc8a77;
+    border-color: #8a4c42;
+}
+
+.brsw-chat-message .brsw-old-roll.evil-swade-old-roll-success {
+    color: #3f4b27;
+    background: #a5c096;
+    border-color: #657044;
+}
+
+.brsw-chat-message .brsw-old-roll.evil-swade-old-roll-raise {
+    color: #684617;
+    background: #e0c27d;
+    border-color: #8a642d;
+}
+
+.brsw-chat-message .brsw-old-roll.evil-swade-old-roll-critical {
+    color: #ecdedc;
+    background: #4d221c;
+    border-color: #65271f;
+}
+
+.brsw-chat-message .brsw-old-roll.evil-swade-old-roll-mixed {
+    color: #403327;
+    background: #eadcc2;
+    border-color: #75604a;
+}
+
+.brsw-chat-message .brsw-old-roll:hover {
+    box-shadow:
+        0 0 0 1px rgba(255, 248, 229, 0.65),
+        0 0 0 2px var(--evil-card-line-soft);
+}
+
+
+/* ========================================================================= */
+/* V0.3.0 — Dialogue d'options Better Rolls 2                               */
+/* ========================================================================= */
+
+/*
+ * Périmètre strict :
+ * le dialogue BR2 est un <dialog id="br-card-dialog"> natif.
+ * Rien de ce bloc ne cible les autres fenêtres Foundry/SWADE.
+ */
+#br-card-dialog {
+    --evil-dialog-paper: #efe2c4;
+    --evil-dialog-paper-soft: #f7eed9;
+    --evil-dialog-paper-deep: #ddc79f;
+    --evil-dialog-ink: #2b2119;
+    --evil-dialog-muted: #6d5b49;
+    --evil-dialog-line: #75533a;
+    --evil-dialog-line-soft: #a78662;
+    --evil-dialog-accent: #6f2f26;
+    --evil-dialog-accent-hover: #4f211b;
+    --evil-dialog-gold: #9b733f;
+    --evil-dialog-shadow: rgba(42, 28, 18, 0.35);
+
+    color: var(--evil-dialog-ink);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.12), rgba(72, 43, 24, 0.04)),
+        var(--evil-dialog-paper);
+    border: 1px solid var(--evil-dialog-line);
+    border-radius: 5px;
+    box-shadow:
+        0 8px 18px rgba(42, 28, 18, 0.30),
+        inset 0 0 0 1px rgba(255, 250, 236, 0.45);
+    padding: 0;
+}
+
+#br-card-dialog::backdrop {
+    background: rgba(24, 17, 12, 0.58);
+}
+
+#br-card-dialog .brsw-dialog-content {
+    color: var(--evil-dialog-ink);
+    background: transparent;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Header                                                                     */
+/* ------------------------------------------------------------------------- */
+
+#br-card-dialog .brsw-dialog-header {
+    align-items: center;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 2px solid var(--evil-dialog-line);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(117, 83, 58, 0.04)),
+        var(--evil-dialog-paper-soft);
+}
+
+#br-card-dialog .brsw-dialog-title {
+    margin: 0;
+    padding: 0;
+    color: var(--evil-dialog-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+#br-card-dialog .brsw-dialog-close-btn {
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    margin: 0 0 0 0.5rem;
+    padding: 0.4rem;
+    color: var(--evil-dialog-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+#br-card-dialog .brsw-dialog-close-btn:hover {
+    color: #fff7e7;
+    background: var(--evil-dialog-accent);
+    border-color: var(--evil-dialog-accent-hover);
+    box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Zone scrollable                                                            */
+/* ------------------------------------------------------------------------- */
+
+#br-card-dialog .brsw-actions-scrollable {
+    padding: 0.45rem;
+    color: var(--evil-dialog-ink);
+    background: transparent;
+}
+
+/* Une section : Common / Character / Attack / Power / etc. */
+#br-card-dialog .brsw-action-section {
+    margin: 0.45rem 0.35rem 0.65rem;
+    background: rgba(255, 248, 228, 0.28);
+    border: 1px solid var(--evil-dialog-line-soft);
+    border-radius: 4px;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 250, 236, 0.25),
+        0 2px 4px rgba(42, 28, 18, 0.10);
+    overflow: hidden;
+}
+
+#br-card-dialog .brsw-action-section-header {
+    margin: 0;
+    padding: 0.38rem 0.55rem;
+    color: #fff7e7;
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.10)),
+        var(--evil-dialog-line);
+    border: 0;
+    border-radius: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* On conserve le grid responsive natif de BR2. */
+#br-card-dialog .brsw-action-section-groups {
+    gap: 0.15rem;
+    padding: 0.28rem;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Groupes d'options                                                          */
+/* ------------------------------------------------------------------------- */
+
+#br-card-dialog .brsw-action-group {
+    margin: 0.35rem;
+    padding: 0.25rem 0.35rem 0.35rem;
+    color: var(--evil-dialog-ink);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(117, 83, 58, 0.04)),
+        var(--evil-dialog-paper-deep);
+    border: 1px solid var(--evil-dialog-line);
+    border-radius: 4px;
+    box-shadow:
+        0 2px 4px rgba(42, 28, 18, 0.14),
+        inset 0 0 0 1px rgba(255, 248, 228, 0.30);
+}
+
+#br-card-dialog .brsw-action-group .brsw-action-group-name {
+    margin-left: 0.45rem;
+    padding-inline: 0.18rem;
+    color: var(--evil-dialog-ink);
+    background: var(--evil-dialog-paper-deep);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+#br-card-dialog .brsw-action-buttons {
+    gap: 0.28rem;
+    padding: 0.35rem;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Options                                                                     */
+/* ------------------------------------------------------------------------- */
+
+#br-card-dialog .brsw-action-button {
+    display: block !important;
+    width: 100%;
+    padding: 0.32rem 0.48rem;
+    color: var(--evil-dialog-ink);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.34), rgba(117, 83, 58, 0.05)),
+        var(--evil-dialog-paper-soft);
+    border: 1px solid var(--evil-dialog-line-soft);
+    border-radius: 3px;
+    box-shadow:
+        0 1px 2px rgba(42, 28, 18, 0.12),
+        inset 0 1px 0 rgba(255, 250, 236, 0.30);
+    font-size: 0.78rem;
+    line-height: 1.2;
+    font-weight: 700;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+}
+
+#br-card-dialog .brsw-action-button:hover {
+    color: var(--evil-dialog-ink);
+    background: #ead7b2;
+    border-color: var(--evil-dialog-gold);
+    box-shadow: 0 0 0 1px rgba(155, 115, 63, 0.35);
+}
+
+/* Sélection explicite : bordeaux, très visible sans reprendre le rouge BR2. */
+#br-card-dialog .brsw-action-button.brsw-action-button-selected {
+    color: #fff7e7;
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.10)),
+        var(--evil-dialog-accent);
+    border-color: var(--evil-dialog-accent-hover);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 244, 220, 0.10),
+        0 1px 2px rgba(42, 28, 18, 0.20);
+}
+
+#br-card-dialog .brsw-action-button.brsw-action-button-selected:hover {
+    color: #fff7e7;
+    background: var(--evil-dialog-accent-hover);
+    border-color: var(--evil-dialog-accent-hover);
+    box-shadow: 0 0 0 1px rgba(155, 115, 63, 0.42);
+}
+
+/* Icônes de modificateur conservées mais légèrement calmées. */
+#br-card-dialog .brsw-action-button i {
+    width: 1rem;
+    margin-right: 0.12rem;
+    text-align: center;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Actions "unlisted"                                                         */
+/* ------------------------------------------------------------------------- */
+
+#br-card-dialog .brsw-unlisted-actions {
+    padding: 0.35rem;
+}
+
+#br-card-dialog .brsw-unlisted-action-header {
+    margin: 0;
+    padding: 0.38rem 0.55rem;
+    color: #fff7e7;
+    background: var(--evil-dialog-line);
+    border: 0;
+    border-radius: 3px 3px 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+#br-card-dialog .brsw-unlisted-action-buttons {
+    margin: 0;
+    padding: 0.45rem;
+    line-height: normal;
+    background: var(--evil-dialog-paper-deep);
+    border: 1px solid var(--evil-dialog-line);
+    border-top: 0;
+    border-radius: 0 0 3px 3px;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Footer                                                                      */
+/* ------------------------------------------------------------------------- */
+
+#br-card-dialog .brsw-dialog-footer {
+    gap: 0.45rem;
+    padding: 0.55rem 0.7rem 0.7rem;
+    border-top: 2px solid var(--evil-dialog-line);
+    background:
+        linear-gradient(to top, rgba(117, 83, 58, 0.07), rgba(255, 255, 255, 0.10)),
+        var(--evil-dialog-paper-soft);
+}
+
+#br-card-dialog .brsw-dialog-footer .brsw-dialog-button {
+    margin: 0;
+    min-height: 2.05rem;
+    padding: 0.3rem 0.65rem;
+    color: var(--evil-dialog-ink);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.35), rgba(117, 83, 58, 0.07)),
+        var(--evil-dialog-paper-soft);
+    border: 1px solid var(--evil-dialog-line);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(42, 28, 18, 0.16);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+}
+
+#br-card-dialog .brsw-dialog-footer .brsw-dialog-button:hover {
+    color: #fff7e7;
+    background: var(--evil-dialog-accent);
+    border-color: var(--evil-dialog-accent-hover);
+    box-shadow: 0 1px 3px rgba(42, 28, 18, 0.24);
+}
+
+/* Le bouton Roll est l'action forte lorsqu'il existe. */
+#br-card-dialog #brsw-dialog-roll {
+    color: #fff7e7;
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.10)),
+        var(--evil-dialog-accent);
+    border-color: var(--evil-dialog-accent-hover);
+}
+
+/* Cancel reste identifiable, mais moins criard que le rouge natif BR2. */
+#br-card-dialog .brsw-dialog-button-cancel {
+    color: #fff7e7;
+    background: #7c352c;
+    border-color: #55231e;
+}
+
+#br-card-dialog .brsw-dialog-button-cancel:hover {
+    color: #fff7e7;
+    background: #57231e;
+    border-color: #3e1815;
+}
+
+/* Dark mode BR2 : le dialogue reste volontairement sur papier clair. */
+#br-card-dialog.brsw-allow-dark-mode,
+#br-card-dialog.brsw-allow-dark-mode .brsw-dialog-content {
+    color: var(--evil-dialog-ink);
+}
+
+
+/* ========================================================================= */
+/* V0.3.5 — Seconde passe visuelle sobre                                     */
+/* ========================================================================= */
+
+/* Relief volontairement local : carte + résultat, sans arrondis décoratifs. */
+.brsw-chat-message .evil-swade-roll-summary {
+    box-shadow: 1px 1px 4px 1px #060606b8;
+}
+
+.brsw-chat-message .evil-swade-roll-summary:hover {
+    box-shadow: 1px 1px 4px 1px #060606b8;
+}
+
+/* V0.3.7 — relief franc du bloc résultat */
+
+
+/* ========================================================================= */
+/* V0.3.8 — Hiérarchie de relief                                             */
+/* ========================================================================= */
+
+/* Carte complète : même famille que le résultat, mais nettement plus légère. */
+.brsw-chat-message .message-content {
+    box-shadow: 1px 1px 4px 0 rgba(6, 6, 6, 0.42);
+}
+
+/* Bloc résultat : ombre forte validée par l'utilisateur. */
+.brsw-chat-message .evil-swade-roll-summary,
+.brsw-chat-message .evil-swade-roll-summary:hover {
+    box-shadow: 1px 1px 4px 1px #060606b8;
+}
+
+/* Jets précédents : juste assez de relief pour les détacher du fond. */
+.brsw-chat-message .brsw-old-roll {
+    box-shadow: 1px 1px 3px 0 rgba(6, 6, 6, 0.34);
+}
+
+/* Dialogue d'options : un seul plan flottant, porté par le cadre principal. */
+#br-card-dialog {
+    box-shadow: 2px 2px 8px 1px rgba(6, 6, 6, 0.48);
+}
+
+/* Pas d'empilement d'ombres sur les sous-blocs et boutons du dialogue. */
+#br-card-dialog .brsw-action-section,
+#br-card-dialog .brsw-action-group,
+#br-card-dialog .brsw-action-button,
+#br-card-dialog .brsw-action-button:hover,
+#br-card-dialog .brsw-action-button.brsw-action-button-selected,
+#br-card-dialog .brsw-action-button.brsw-action-button-selected:hover,
+#br-card-dialog .brsw-dialog-footer .brsw-dialog-button,
+#br-card-dialog .brsw-dialog-footer .brsw-dialog-button:hover {
+    box-shadow: none;
+}
+
+
+/* ========================================================================= */
+/* V0.4.0 — Popup des modificateurs manuels BR2                              */
+/* ========================================================================= */
+
+/*
+ * Passe volontairement légère :
+ * on conserve intégralement la structure, la densité et les interactions BR2.
+ */
+.brsw-manual-popup {
+    color: var(--evil-card-ink, #2b2119);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.16), rgba(72, 43, 24, 0.04)),
+        var(--evil-card-paper-soft, #f7eed9);
+    border: 1px solid var(--evil-card-line, #75533a);
+    border-radius: 4px;
+    box-shadow: 2px 2px 8px 1px rgba(6, 6, 6, 0.48);
+}
+
+.brsw-manual-popup button {
+    color: var(--evil-card-ink, #2b2119);
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(117, 83, 58, 0.06)),
+        var(--evil-card-paper, #efe2c4);
+    border: 1px solid var(--evil-card-line, #75533a);
+    border-radius: 3px;
+    box-shadow: 1px 1px 2px 0 rgba(6, 6, 6, 0.22);
+    text-shadow: none;
+}
+
+.brsw-manual-popup button:hover {
+    color: #fff7e7;
+    background: var(--evil-card-accent, #6f2f26);
+    border-color: var(--evil-card-accent-hover, #4f211b);
+    box-shadow: 1px 1px 3px 0 rgba(6, 6, 6, 0.32);
+}
+
+.brsw-manual-popup label,
+.brsw-manual-popup .brsw-label {
+    color: var(--evil-card-ink, #2b2119);
+    font-weight: 700;
+}
+
+
+/* ========================================================================= */
+/* V0.4.1 — Carte de pouvoir : gabarits / actions / résistance               */
+/* ========================================================================= */
+
+/*
+ * Passe volontairement courte :
+ * on améliore la lisibilité des sections de bas de carte,
+ * sans toucher au comportement ni au flux BR2.
+ */
+.brsw-chat-message .brsw-swade-templates,
+.brsw-chat-message .brsw-macro-buttons,
+.brsw-chat-message .brsw-resist-buttons {
+    margin-top: 0.45rem;
+    padding: 0.28rem 0.45rem 0.18rem;
+    background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(117, 83, 58, 0.04)),
+        rgba(117, 83, 58, 0.04);
+    border: 1px solid rgba(117, 83, 58, 0.38);
+    border-radius: 4px;
+}
+
+.brsw-chat-message .brsw-swade-templates .brsw-item-subheading,
+.brsw-chat-message .brsw-macro-buttons .brsw-item-subheading,
+.brsw-chat-message .brsw-resist-buttons .brsw-item-subheading {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.3rem;
+    color: var(--evil-card-ink);
+    font-size: 0.95rem;
+}
+
+.brsw-chat-message .brsw-templates-options,
+.brsw-chat-message .brsw-item-action-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.22rem;
+    margin-bottom: 0.2rem;
+}
+
+.brsw-chat-message .brsw-template-button,
+.brsw-chat-message .brsw-macro-button,
+.brsw-chat-message .brsw-resist-button {
+    width: auto;
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+.brsw-chat-message .brsw-template-button i,
+.brsw-chat-message .brsw-macro-button i,
+.brsw-chat-message .brsw-resist-button i {
+    margin-right: 0.22rem;
+}
+
+/* ========================================================================= */
+/* V0.4.2 — Affinage carte de pouvoir et rendu texte                         */
+/* ========================================================================= */
+
+/* Les gabarits ne doivent pas paraître artificiellement étriqués. */
+.brsw-chat-message .brsw-templates-options {
+    align-items: stretch;
+}
+
+.brsw-chat-message .brsw-templates-options .brsw-template-button {
+    flex: 1 1 0;
+    width: auto;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Les boutons de résistance et d'action peuvent aussi respirer un peu mieux. */
+.brsw-chat-message .brsw-macro-buttons .brsw-item-action-button-group,
+.brsw-chat-message .brsw-resist-buttons .brsw-item-action-button-group {
+    align-items: stretch;
+}
+
+.brsw-chat-message .brsw-macro-buttons .brsw-item-action-button-group .brsw-macro-button {
+    flex: 1 1 auto;
+}
+
+.brsw-chat-message .brsw-resist-buttons .brsw-item-action-button-group .brsw-resist-button {
+    flex: 1 1 auto;
+}
